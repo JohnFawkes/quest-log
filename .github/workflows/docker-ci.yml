@@ -107,6 +107,12 @@ jobs:
             type=ref,event=pr
             type=sha
 
+      # Date key that invalidates the cached apt layer once a day, so Debian
+      # security updates (e.g. libssl3t64) are actually pulled into the image
+      - name: Compute apt refresh key
+        id: apt_refresh
+        run: echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+
       # Build and Load into local Docker daemon for testing
       - name: Build Docker image (Load Local)
         uses: docker/build-push-action@v7
@@ -118,6 +124,7 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             COMMIT_SHA=${{ github.sha }}
+            APT_REFRESH=${{ steps.apt_refresh.outputs.date }}
           cache-from: type=gha
 
       - name: Run Container for Testing
@@ -308,5 +315,6 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             COMMIT_SHA=${{ github.sha }}
+            APT_REFRESH=${{ steps.apt_refresh.outputs.date }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

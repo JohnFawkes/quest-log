@@ -8,6 +8,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [v0.3.1] - 2026-06-26
 
 ### Fixed
+- Security: OpenSSL (`libssl3t64`) in the Docker image is now upgraded to the patched Debian release `3.5.10-1~deb13u1`. The `apt-get upgrade` layer had been served from the GitHub Actions build cache, so Debian security fixes never reached published images; CI now passes a daily `APT_REFRESH` build arg to rebuild that layer, and the build fails if `libssl3t64` is older than the patched version.
 - Docker build no longer aborts when Debian has pending package updates — `apt-get upgrade` now runs with `-y` instead of stopping at the interactive confirmation prompt.
 - Security: pip is now uninstalled from the Docker image after dependencies are installed. pip's vendored `setuptools`/`pkg_resources` 70.3.0 and `msgpack` (listed in `pip/_vendor/bom.cdx.json`) were flagged by Trivy for setuptools PackageIndex path traversal, setuptools MANIFEST.in NFC/NFD exclusion bypass, and msgpack Unpacker out-of-bounds read. pip is not used at runtime, and the app never imports these packages.
 - Security: path traversal in `/uploads/<filename>` — route now sanitises the filename with `secure_filename()` before passing it to `send_from_directory`, and returns 404 for empty/invalid names.
